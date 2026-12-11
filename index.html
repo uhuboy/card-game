@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang=th>
+  <meta charset=utf-8>
+  <meta name=viewport content='width=device-width,initial-scale=1'>
+  <title>เกมไพ่</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: #091d1c;
+      color: #fff5da;
+      font: 16px system-ui
+    }
+
+    main {
+      max-width: 620px;
+      margin: auto;
+      padding: 32px 16px
+    }
+
+    header {
+      text-align: center
+    }
+
+    small {
+      color: #ffd374
+    }
+
+    h1 {
+      font-size: 42px;
+      margin: 4px 0
+    }
+
+    nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 14px;
+      background: radial-gradient(ellipse, #256957, #113a33);
+      border: 2px solid #427669;
+      border-radius: 26px;
+      box-shadow: 0 12px 28px #0005
+    }
+
+    a {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 4px;
+      min-height: 190px;
+      padding: 8px;
+      border: 1px solid #427669;
+      border-radius: 18px;
+      background: #0e3029;
+      color: inherit;
+      text-decoration: none;
+      text-align: center
+    }
+
+    a:focus-visible {
+      outline: 3px solid #ffd374
+    }
+
+    .stack {
+      position: relative;
+      width: 92px;
+      height: 83px;
+      margin-bottom: 9px
+    }
+
+    .stack i {
+      position: absolute;
+      top: 3px;
+      left: 13px;
+      width: 49px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      font: 700 25px system-ui
+    }
+
+    .back {
+      transform: rotate(-18deg);
+      background: repeating-linear-gradient(135deg, #472a67 0 5px, #603e80 5px 10px);
+      border: 2px solid #ddc4ed
+    }
+
+    .face {
+      transform: translate(20px, 4px) rotate(13deg);
+      background: #fff5df;
+      color: #17252a;
+      box-shadow: 0 3px 8px #0006
+    }
+
+    .red {
+      color: #a62940
+    }
+
+    strong {
+      font-size: 18px
+    }
+  </style>
+  <main>
+    <header><small>วงไพ่ไทย</small>
+      <h1>เกมไพ่</h1>
+      <p>เลือกเกมที่อยากเล่น</p>
+    </header>
+    <nav aria-label='เลือกเกมไพ่'><a href='./old-maid.html'><span class=stack aria-hidden=true><i class=back></i><i class='face red'>Q♥</i></span><strong>อีแก่กินน้ำ</strong><small>(Old Maid)</small></a><a href='./slave.html'><span class=stack aria-hidden=true><i class=back></i><i class=face>2♠</i></span><strong>สลาฟ</strong><small>(President)</small></a></nav>
+  </main>
+</html>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"7b72d1637df14133b5a9042c2a923bdb","r":1,"spa":2}' crossorigin="anonymous"></script>
