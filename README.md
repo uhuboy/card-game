@@ -1,6 +1,8 @@
 # เกมไพ่ไทย
 
-**[เล่นเกมได้ที่ https://uhuboy.github.io/card-game](https://uhuboy.github.io/card-game)**
+**เล่นเกมได้ที่**
+
+**[https://uhuboy.github.io/card-game](https://uhuboy.github.io/card-game)**
 
 โปรเจกต์รวมเกมไพ่ไทย 2 เกมสำหรับเล่นบนเบราว์เซอร์ เขียนด้วย HTML, CSS และ JavaScript ล้วน ทุกไฟล์อยู่ในโฟลเดอร์เดียวสำหรับโฮสต์บน GitHub Pages
 
