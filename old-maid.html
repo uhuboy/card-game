@@ -1,0 +1,121 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>อีแก่กินน้ำ</title><style>*{box-sizing:border-box}body{margin:0;background:#091d1c;color:#fff5da;font:16px system-ui,sans-serif;touch-action:manipulation}main{max-width:700px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:26px;margin:0}small{color:#8fddc8}button{font:inherit;cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:#ffd374;color:#241707;font-weight:bold}button:focus-visible,summary:focus-visible{outline:3px solid white;outline-offset:3px}.table{margin:14px 0;background:radial-gradient(ellipse,#256957,#113a33);border:2px solid #427669;border-radius:26px;padding:12px;text-align:center;box-shadow:0 12px 28px #0005}.seats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.seat{grid-column:span 2;border-radius:13px;background:#0e3029;padding:8px 3px;font-size:14px;border:2px solid transparent}.seat:nth-child(1){grid-column:3/span 2;grid-row:1}.seat:nth-child(2){grid-column:5/span 2;grid-row:2}.seat:nth-child(3){grid-column:1/span 2;grid-row:2}.active{border-color:#ffd374}.center{margin:8px auto;min-height:58px;display:grid;place-items:center}.backs,.hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.back,.face{width:45px;height:58px;padding:0;border-radius:8px;display:grid;place-items:center;font-size:18px}.back{background:repeating-linear-gradient(135deg,#472a67 0 5px,#603e80 5px 10px);border:2px solid #ddc4ed;color:white}.face{background:#fff5df;color:#17252a;font-weight:bold}.red{color:#a62940}.pair{animation:flash .42s ease-out}.result{padding:14px;background:#ffdc8f;color:#372418;border-radius:16px;font-weight:bold}.glass{display:inline-block;font-size:34px;animation:sip .85s ease-in-out 2}.footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}details{margin-top:15px;color:#c5dfd4}summary{cursor:pointer;padding:9px 0}@keyframes flash{50%{background:#ab741f}}@keyframes sip{50%{transform:rotate(-35deg) translateY(-7px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}#drawLog{max-height:190px;overflow:auto;padding:8px 12px;background:#113a33;border-radius:12px}#drawLog:empty{display:none}#drawLog p{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:5px 0}#drawLog .face{width:34px;height:42px;font-size:14px;flex:none}#showCards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 8px}#showCards:empty{display:none}#showCards .face{animation:reveal .62s both}.face[aria-pressed=true]{outline:3px solid #ffd374;outline-offset:2px}@keyframes reveal{0%{opacity:0;transform:translateY(8px) scale(.8)}25%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5px)}}</style><main><header><div><small>วงไพ่ · เล่นคนเดียว</small><h1>อีแก่กินน้ำ</h1></div><button id="mute" aria-pressed="true">เสียง: ปิด</button></header><p id="score" aria-live="polite"></p><section class="table" aria-label="โต๊ะไพ่"><div class="seats" id="seats"></div><div class="center" id="status" role="status" aria-live="polite">พร้อมล้อมวงหรือยัง?</div><div id="showCards" aria-live="polite"></div><div id="backs" class="backs"></div><p id="you">มือของคุณ</p><div class="hand" id="hand"></div></section><div id="drawLog" role="log" aria-label="บันทึกการจั่วและทิ้งคู่" tabindex="0"></div><div class="footer"><button id="start">เริ่มเล่น</button><small id="offline"></small></div><details><summary>วิธีเล่น</summary><p>ไพ่ป๊อก 52 ใบ ไม่ใช้โจ๊กเกอร์ สับแล้วซ่อนไพ่ 1 ใบก่อนแจกทีละใบจนครบ แตะไพ่แต้มเดียวกันในมือทีละสองใบเพื่อวางคู่ ทั้งหลังแจกและหลังจั่ว ไม่ต้องสนดอก ส่วนคู่ของคู่แข่งจะวางให้อัตโนมัติ</p><p>แตะไพ่คว่ำ 1 ใบจากมือคนถัดไปตามวง ข้ามคนที่ไพ่หมด คนสุดท้ายที่ถือไพ่ไร้คู่คืออีแก่และได้แต้มแพ้ 1 แต้ม กินน้ำในเกมเท่านั้น!</p></details></main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names=['คุณ','มะลิ','ข้าวปั้น','ใบบัว'];
+const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const suits=['♠','♥','♦','♣'];
+const random=n=>Math.floor(Math.random()*n);
+function shuffle(cards){for(let i=cards.length-1;i>0;i--){const j=random(i+1);[cards[i],cards[j]]=[cards[j],cards[i]];}return cards;}
+function readStats(){try{return JSON.parse(localStorage.getItem('ekae-stats'))||null;}catch(e){return null;}}
+const stats=readStats()||{rounds:0,losses:[0,0,0,0],best:0,streak:0};
+let hands=[[],[],[],[]],turn=0,playing=false,muted=true,audio=null;
+function sound(freq){if(muted)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!audio)audio=new Audio();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=freq;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.16);}catch(e){}}
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent='เสียง: '+(muted?'ปิด':'เปิด');$('mute').setAttribute('aria-pressed',String(muted));sound(520);};
+function score(){$('score').textContent='จบ '+stats.rounds+' รอบ · คุณรอด '+(stats.rounds-stats.losses[0])+' · แพ้ '+stats.losses[0]+' · รอดติดกันสูงสุด '+stats.best;}
+function next(i){for(let step=1;step<=4;step++){const j=(i+step)%4;if(hands[j].length)return j;}return -1;}
+function discard(hand){
+  const pairs=[];
+  for(let i=0;i<hand.length;i++){
+    const j=hand.findIndex((card,k)=>k>i&&card.rank===hand[i].rank);
+    if(j>=0){const [second]=hand.splice(j,1);const [first]=hand.splice(i--,1);pairs.push([first,second]);}
+  }
+  return pairs;
+}
+let choosePair=null,selected=null;
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function cardFace(card,tag='span'){
+  const el=document.createElement(tag);
+  el.className='face'+(card.suit===1||card.suit===2?' red':'');
+  el.textContent=ranks[card.rank]+suits[card.suit];
+  return el;
+}
+async function showCards(label,cards){
+  message(label,cards.length===2);
+  const stage=$('showCards');
+  cards.forEach(card=>stage.appendChild(cardFace(card)));
+  await pause(650);
+  stage.textContent='';
+}
+function hasHumanPair(){return hands[0].some((card,i)=>hands[0].some((other,j)=>j>i&&other.rank===card.rank));}
+function pickCard(card){
+  if(!choosePair)return;
+  if(selected===card){selected=null;render();return;}
+  if(!selected||selected.rank!==card.rank){
+    const mismatch=Boolean(selected);
+    selected=card;render();
+    const button=$('hand').querySelector('[aria-pressed=true]');
+    if(button)button.focus();
+    message(mismatch?'แต้มไม่ตรงกัน · เลือกอีกใบที่แต้มเดียวกับใบที่เน้น':'เลือกอีกใบที่แต้มเดียวกับใบที่เน้น');
+    return;
+  }
+  const pair=[selected,card],resolve=choosePair;
+  selected=null;choosePair=null;
+  hands[0]=hands[0].filter(c=>!pair.includes(c));
+  render();resolve(pair);
+}
+async function humanPairs(opening){
+  while(hasHumanPair()){
+    message('แตะไพ่แต้มเดียวกันในมือสองใบเพื่อวางคู่');
+    const pair=await new Promise(resolve=>{choosePair=resolve;render();});
+    const label='คุณ วางคู่'+(opening?'หลังแจก':'');
+    sound(660);await showCards(label,pair);logEvent(label,pair);
+  }
+}
+function render(){const seats=$('seats');seats.textContent='';for(let i=1;i<4;i++){const node=document.createElement('div');node.className='seat'+(playing&&i===turn?' active':'');node.textContent=names[i]+' · '+(hands[i].length?hands[i].length+' ใบ':playing?'รอดแล้ว':'—')+' · แพ้ '+stats.losses[i];seats.appendChild(node);}
+$('you').textContent='มือของคุณ · '+hands[0].length+' ใบ';$('hand').textContent='';hands[0].slice().sort((a,b)=>a.rank-b.rank).forEach(c=>{const el=cardFace(c,choosePair?'button':'span');if(choosePair){el.type='button';el.setAttribute('aria-pressed',String(c===selected));el.onclick=()=>pickCard(c);}$('hand').appendChild(el);});}
+function message(text,flash){$('status').className='center'+(flash?' pair':'');$('status').textContent=text;}
+function finish(loser){playing=false;stats.rounds++;stats.losses[loser]++;stats.streak=loser===0?0:stats.streak+1;stats.best=Math.max(stats.best,stats.streak);try{localStorage.setItem('ekae-stats',JSON.stringify(stats));}catch(e){}score();render();const card=hands[loser][0];const splash=document.createElement('div');splash.className='result';splash.textContent='อีแก่กินน้ำ! '+(loser===0?'คุณคืออีแก่':'อีแก่คือ '+names[loser])+' · '+ranks[card.rank]+suits[card.suit]+' ';if(loser===0){const glass=document.createElement('span');glass.className='glass';glass.textContent='🥛';glass.setAttribute('aria-label','แก้วน้ำ');splash.appendChild(glass);} $('status').textContent='';$('status').appendChild(splash);$('start').hidden=false;$('start').textContent='เล่นอีกรอบ';sound(330);}
+function prompt(){if(hands.reduce((n,h)=>n+h.length,0)===1){finish(next(0));return;}const target=next(turn);render();message(turn===0?'ตาคุณ · เลือกไพ่คว่ำจาก '+names[target]:names[turn]+' กำลังจั่วจาก '+names[target]);if(turn!==0){setTimeout(()=>draw(target,random(hands[target].length)),330);return;}hands[target].forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className='back';b.textContent=i+1;b.setAttribute('aria-label','จั่วไพ่ใบที่ '+(i+1)+' จาก '+names[target]);b.onclick=()=>draw(target,i);$('backs').appendChild(b);});}
+function logEvent(text,cards){
+  const line=document.createElement('p');
+  const label=document.createElement('span');
+  label.textContent=text;
+  line.appendChild(label);
+  cards.forEach(card=>{
+    const face=document.createElement('span');
+    face.className='face'+(card.suit===1||card.suit===2?' red':'');
+    face.textContent=ranks[card.rank]+suits[card.suit];
+    line.appendChild(face);
+  });
+  const log=$('drawLog');
+  log.insertBefore(line,log.firstChild);
+  log.scrollTop=0;
+}
+async function draw(target,i){
+  $('backs').textContent='';
+  const card=hands[target].splice(i,1)[0];
+  const label=names[turn]+' จั่วจาก'+(target===0?'มือคุณ':names[target]);
+  const visible=turn===0||target===0;
+  render();sound(440);
+  if(visible)await showCards(label,[card]);
+  else{message(label);await pause(260);}
+  logEvent(label,visible?[card]:[]);
+  hands[turn].push(card);render();
+  if(turn===0)await humanPairs(false);
+  else{
+    const pairs=discard(hands[turn]);render();
+    for(const pair of pairs){const text=names[turn]+' วางคู่';sound(660);await showCards(text,pair);logEvent(text,pair);}
+  }
+  turn=hands[target].length?target:next(target);
+  prompt();
+}
+$('start').onclick=async()=>{
+  if(playing)return;
+  playing=true;turn=0;$('start').hidden=true;$('drawLog').textContent='';
+  const deck=[];ranks.forEach((_,rank)=>suits.forEach((_,suit)=>deck.push({rank,suit})));
+  shuffle(deck);deck.pop();hands=[[],[],[],[]];deck.forEach((card,i)=>hands[i%4].push(card));
+  render();message('แจกครบ 51 ใบ');sound(520);await pause(350);
+  for(let player=1;player<4;player++){
+    const pairs=discard(hands[player]);
+    if(!pairs.length)continue;
+    render();const label=names[player]+' วางคู่หลังแจก';
+    await showCards(label,[].concat(...pairs));
+    pairs.forEach(pair=>logEvent(label,pair));
+  }
+  await humanPairs(true);
+  turn=hands[0].length?0:next(0);
+  prompt();
+};
+score();render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=4').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='พร้อมเล่นแบบออฟไลน์';}).catch(()=>{$('offline').textContent='เปิดหน้านี้ค้างไว้เพื่อเล่นต่อออฟไลน์';});}
+</script></html><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"7b72d1637df14133b5a9042c2a923bdb","r":1,"spa":2}' crossorigin="anonymous"></script>
